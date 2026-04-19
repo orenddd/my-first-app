@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>האפליקציה הראשונה שלי</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --purple: #7c3aed;
+      --purple-light: #a855f7;
+      --cyan: #06b6d4;
+      --pink: #ec4899;
+      --yellow: #fbbf24;
+      --green: #10b981;
+      --bg: #05050f;
+      --card-bg: rgba(255,255,255,0.04);
+      --border: rgba(255,255,255,0.08);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Heebo', sans-serif;
+      background: var(--bg);
+      color: #fff;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* ─── CANVAS BACKGROUND ─── */
+    #particles-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ─── NOISE OVERLAY ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.15;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ─── GLOW ORBS ─── */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.18;
+      pointer-events: none;
+      z-index: 0;
+      animation: orb-float 12s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 700px; height: 700px; background: var(--purple); top: -200px; right: -200px; animation-delay: 0s; }
+    .orb-2 { width: 500px; height: 500px; background: var(--cyan); bottom: 10%; left: -150px; animation-delay: -4s; }
+    .orb-3 { width: 400px; height: 400px; background: var(--pink); top: 50%; right: 20%; animation-delay: -8s; }
+    @keyframes orb-float {
+      0% { transform: translate(0,0) scale(1); }
+      100% { transform: translate(40px, 60px) scale(1.08); }
+    }
+
+    /* ─── WRAPPER ─── */
+    .wrap { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 0 24px; }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 16px 40px;
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(5,5,15,0.6);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-size: 1rem; font-weight: 700;
+      background: linear-gradient(90deg, var(--purple-light), var(--cyan));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .nav-cta {
+      background: linear-gradient(135deg, var(--purple), var(--cyan));
+      color: #fff; border: none; cursor: pointer;
+      padding: 10px 24px; border-radius: 999px;
+      font-family: 'Heebo', sans-serif; font-size: 0.9rem; font-weight: 700;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 0 20px rgba(124,58,237,0.4);
+    }
+    .nav-cta:hover { transform: scale(1.05); box-shadow: 0 0 30px rgba(124,58,237,0.7); }
+
+    /* ─── HERO ─── */
+    #hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 120px 24px 80px;
+      position: relative;
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(124,58,237,0.15);
+      border: 1px solid rgba(124,58,237,0.4);
+      border-radius: 999px;
+      padding: 8px 20px; margin-bottom: 32px;
+      font-size: 0.85rem; font-weight: 600;
+      color: var(--purple-light);
+      animation: badge-glow 3s ease-in-out infinite;
+    }
+    @keyframes badge-glow {
+      0%,100% { box-shadow: 0 0 10px rgba(124,58,237,0.3); }
+      50% { box-shadow: 0 0 25px rgba(124,58,237,0.7), 0 0 50px rgba(124,58,237,0.2); }
+    }
+    .badge-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: pulse 1.5s ease-in-out infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.8); } }
+
+    h1 {
+      font-size: clamp(2.2rem, 6vw, 4rem);
+      font-weight: 900;
+      line-height: 1.15;
+      margin-bottom: 24px;
+      background: linear-gradient(135deg, #fff 0%, var(--purple-light) 40%, var(--cyan) 80%, #fff 100%);
+      background-size: 200% 200%;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      animation: gradient-shift 5s ease infinite;
+    }
+    @keyframes gradient-shift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .hero-sub {
+      font-size: clamp(1.1rem, 2.5vw, 1.35rem);
+      color: rgba(255,255,255,0.92);
+      max-width: 680px; margin: 0 auto 48px;
+      font-weight: 600;
+      text-shadow: 0 0 40px rgba(168,85,247,0.4), 0 0 80px rgba(6,182,212,0.2);
+    }
+
+    .hook-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 40px;
+      margin: 0 auto 48px;
+      max-width: 600px;
+      text-align: right;
+      position: relative;
+      overflow: hidden;
+    }
+    .hook-box::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(124,58,237,0.06), rgba(6,182,212,0.06));
+      pointer-events: none;
+    }
+    .hook-box p { font-size: 1.05rem; color: rgba(255,255,255,0.75); margin-bottom: 8px; }
+    .hook-box .arrow-item { color: #fff; font-weight: 700; font-size: 1.05rem; margin-top: 8px; }
+
+    .promise-box {
+      background: linear-gradient(135deg, rgba(124,58,237,0.12), rgba(6,182,212,0.12));
+      border: 1px solid rgba(124,58,237,0.3);
+      border-radius: 20px;
+      padding: 32px 40px;
+      margin: 0 auto 56px;
+      max-width: 600px;
+    }
+    .promise-box h3 { font-size: 1.6rem; font-weight: 900; margin-bottom: 12px; }
+    .promise-box p { color: rgba(255,255,255,0.8); font-size: 1.05rem; }
+
+    /* ─── CTA BUTTON ─── */
+    .cta-btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: linear-gradient(135deg, var(--purple), var(--pink), var(--cyan));
+      background-size: 200% 200%;
+      animation: gradient-shift 3s ease infinite;
+      color: #fff; border: none; cursor: pointer;
+      padding: 20px 48px; border-radius: 999px;
+      font-family: 'Heebo', sans-serif; font-size: 1.2rem; font-weight: 800;
+      box-shadow: 0 0 40px rgba(124,58,237,0.5), 0 0 80px rgba(124,58,237,0.2);
+      transition: transform 0.2s, box-shadow 0.2s;
+      text-decoration: none;
+      position: relative; overflow: hidden;
+    }
+    .cta-btn::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+      pointer-events: none;
+    }
+    .cta-btn:hover {
+      transform: scale(1.06) translateY(-2px);
+      box-shadow: 0 0 60px rgba(124,58,237,0.7), 0 0 120px rgba(124,58,237,0.3);
+    }
+    .cta-btn:active { transform: scale(0.98); }
+
+    .cta-sub {
+      display: flex; gap: 24px; justify-content: center; flex-wrap: wrap;
+      margin-top: 20px;
+    }
+    .cta-sub span {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 0.9rem; color: rgba(255,255,255,0.55);
+    }
+    .cta-sub .check { color: var(--green); font-size: 1rem; }
+
+    /* ─── PRICE BADGE ─── */
+    .price-hero {
+      margin-top: 40px;
+      display: inline-flex; align-items: center; gap: 16px;
+    }
+    .price-old {
+      font-size: 1.2rem; color: rgba(255,255,255,0.35);
+      text-decoration: line-through;
+    }
+    .price-new {
+      font-size: 3rem; font-weight: 900;
+      background: linear-gradient(135deg, var(--yellow), var(--pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    /* ─── SECTION BASE ─── */
+    section { padding: 100px 0; position: relative; z-index: 1; }
+
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 900;
+      text-align: center;
+      margin-bottom: 60px;
+    }
+    .section-title span {
+      background: linear-gradient(135deg, var(--purple-light), var(--cyan));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    /* ─── PAIN SECTION ─── */
+    #pain { background: linear-gradient(180deg, transparent, rgba(124,58,237,0.04), transparent); }
+
+    .pain-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .pain-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s, border-color 0.3s;
+      opacity: 0; transform: translateY(30px);
+    }
+    .pain-card.visible { animation: slide-up 0.6s ease forwards; }
+    @keyframes slide-up {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .pain-card:hover { transform: translateY(-4px); border-color: rgba(124,58,237,0.4); }
+    .pain-card::before {
+      content: '';
+      position: absolute; top: 0; right: 0; left: 0; height: 2px;
+      background: linear-gradient(90deg, var(--purple), var(--cyan));
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .pain-card:hover::before { opacity: 1; }
+    .pain-icon { font-size: 2.5rem; margin-bottom: 16px; }
+    .pain-card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+    .pain-card p { color: rgba(255,255,255,0.6); font-size: 0.95rem; }
+
+    /* ─── DIVIDER ─── */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+      margin: 0 40px;
+    }
+
+    /* ─── TRUTH SECTION ─── */
+    #truth { text-align: center; }
+    .truth-cards {
+      display: flex; flex-direction: column; gap: 20px; max-width: 680px; margin: 0 auto;
+    }
+    .truth-card {
+      display: flex; align-items: center; gap: 20px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 32px;
+      text-align: right;
+      opacity: 0; transform: translateX(40px);
+    }
+    .truth-card.visible { animation: slide-in 0.6s ease forwards; }
+    @keyframes slide-in { to { opacity: 1; transform: translateX(0); } }
+    .truth-num {
+      font-size: 2.5rem; font-weight: 900; min-width: 60px;
+      background: linear-gradient(135deg, var(--purple-light), var(--cyan));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .truth-card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; }
+    .truth-card p { color: rgba(255,255,255,0.6); font-size: 0.95rem; }
+
+    /* ─── FEATURES ─── */
+    #features { background: linear-gradient(180deg, transparent, rgba(6,182,212,0.03), transparent); }
+    .features-list {
+      display: flex; flex-direction: column; gap: 16px; max-width: 700px; margin: 0 auto;
+    }
+    .feature-item {
+      display: flex; align-items: center; gap: 20px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 28px;
+      opacity: 0; transform: translateY(20px);
+      transition: transform 0.3s, border-color 0.3s;
+    }
+    .feature-item.visible { animation: slide-up 0.5s ease forwards; }
+    .feature-item:hover { transform: translateY(-3px); border-color: rgba(6,182,212,0.35); }
+    .feature-check {
+      width: 36px; height: 36px; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--purple), var(--cyan));
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+    }
+    .feature-item p { font-size: 1.05rem; font-weight: 500; }
+
+    /* ─── RESULT ─── */
+    #result { text-align: center; }
+    .result-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+    .result-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 24px;
+      text-align: center;
+      position: relative; overflow: hidden;
+      opacity: 0; transform: scale(0.9);
+    }
+    .result-card.visible { animation: pop-in 0.5s ease forwards; }
+    @keyframes pop-in { to { opacity: 1; transform: scale(1); } }
+    .result-card::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(124,58,237,0.15), transparent 70%);
+    }
+    .result-icon { font-size: 3rem; margin-bottom: 16px; }
+    .result-card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+    .result-card p { color: rgba(255,255,255,0.55); font-size: 0.9rem; }
+
+    /* ─── SOCIAL PROOF ─── */
+    #social { background: linear-gradient(180deg, transparent, rgba(236,72,153,0.04), transparent); }
+    .stats-row {
+      display: flex; justify-content: center; gap: 60px; flex-wrap: wrap;
+      margin-bottom: 80px;
+    }
+    .stat { text-align: center; }
+    .stat-num {
+      font-size: 3rem; font-weight: 900;
+      background: linear-gradient(135deg, var(--yellow), var(--pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      display: block;
+    }
+    .stat-label { color: rgba(255,255,255,0.55); font-size: 0.9rem; margin-top: 4px; }
+
+    .testimonials { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .testimonial {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      opacity: 0; transform: translateY(30px);
+    }
+    .testimonial.visible { animation: slide-up 0.6s ease forwards; }
+    .testimonial-stars { color: var(--yellow); font-size: 1.1rem; margin-bottom: 14px; }
+    .testimonial-text { color: rgba(255,255,255,0.75); font-size: 0.95rem; margin-bottom: 20px; line-height: 1.7; }
+    .testimonial-author { display: flex; align-items: center; gap: 12px; }
+    .author-avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--purple), var(--cyan));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 1rem;
+    }
+    .author-name { font-weight: 700; font-size: 0.95rem; }
+    .author-role { color: rgba(255,255,255,0.45); font-size: 0.8rem; }
+
+    /* ─── ABOUT ─── */
+    #about { text-align: center; }
+    .about-card {
+      max-width: 700px; margin: 0 auto;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 52px 48px;
+      position: relative; overflow: hidden;
+    }
+    .about-card::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 70% 30%, rgba(124,58,237,0.1), transparent 60%);
+    }
+    .about-avatar {
+      width: 100px; height: 100px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--purple), var(--cyan));
+      margin: 0 auto 24px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.5rem;
+      box-shadow: 0 0 30px rgba(124,58,237,0.5);
+    }
+    .about-card h3 { font-size: 1.5rem; font-weight: 900; margin-bottom: 20px; }
+    .about-items { display: flex; flex-direction: column; gap: 12px; text-align: right; }
+    .about-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 10px; padding: 14px 18px;
+    }
+    .about-bullet { color: var(--purple-light); font-size: 1.2rem; margin-top: 2px; }
+    .about-item p { color: rgba(255,255,255,0.75); font-size: 0.95rem; }
+
+    /* ─── OBJECTIONS ─── */
+    #objections { background: linear-gradient(180deg, transparent, rgba(124,58,237,0.04), transparent); }
+    .obj-list { display: flex; flex-direction: column; gap: 16px; max-width: 680px; margin: 0 auto; }
+    .obj-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 32px;
+      opacity: 0; transform: translateX(-30px);
+    }
+    .obj-card.visible { animation: slide-right 0.6s ease forwards; }
+    @keyframes slide-right { to { opacity: 1; transform: translateX(0); } }
+    .obj-q { font-size: 1.05rem; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 10px; }
+    .obj-a { font-size: 1.05rem; font-weight: 600; color: #fff; }
+    .obj-a span { color: var(--cyan); }
+
+    /* ─── BONUSES ─── */
+    #bonuses { text-align: center; }
+    .bonuses-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+    .bonus-card {
+      background: linear-gradient(135deg, rgba(251,191,36,0.08), rgba(236,72,153,0.08));
+      border: 1px solid rgba(251,191,36,0.2);
+      border-radius: 16px; padding: 32px 24px; text-align: center;
+      opacity: 0; transform: translateY(20px);
+    }
+    .bonus-card.visible { animation: slide-up 0.5s ease forwards; }
+    .bonus-icon { font-size: 2.8rem; margin-bottom: 14px; }
+    .bonus-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 8px; color: var(--yellow); }
+    .bonus-card p { color: rgba(255,255,255,0.6); font-size: 0.9rem; }
+    .bonus-value {
+      display: inline-block; margin-top: 12px;
+      background: rgba(251,191,36,0.15);
+      border: 1px solid rgba(251,191,36,0.3);
+      border-radius: 999px; padding: 4px 14px;
+      font-size: 0.85rem; font-weight: 700; color: var(--yellow);
+    }
+
+    /* ─── PRICE SECTION ─── */
+    #price { text-align: center; }
+    .price-card {
+      max-width: 540px; margin: 0 auto;
+      background: var(--card-bg);
+      border: 1px solid rgba(124,58,237,0.3);
+      border-radius: 28px;
+      padding: 56px 48px;
+      position: relative; overflow: hidden;
+      box-shadow: 0 0 60px rgba(124,58,237,0.15), 0 0 120px rgba(6,182,212,0.05);
+    }
+    .price-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--purple), var(--pink), var(--cyan));
+      animation: gradient-shift 3s ease infinite;
+      background-size: 200% 200%;
+    }
+    .price-label {
+      font-size: 0.9rem; font-weight: 600;
+      color: rgba(255,255,255,0.5); text-decoration: line-through; margin-bottom: 8px;
+    }
+    .price-main {
+      font-size: 6rem; font-weight: 900; line-height: 1;
+      background: linear-gradient(135deg, var(--yellow), var(--pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin: 16px 0;
+    }
+    .price-curr { font-size: 2.5rem; vertical-align: super; font-weight: 900; }
+    .price-period { font-size: 1rem; color: rgba(255,255,255,0.5); margin-bottom: 32px; }
+    .price-includes { text-align: right; margin-bottom: 40px; }
+    .price-includes h4 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.4); margin-bottom: 14px; }
+    .price-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+      color: rgba(255,255,255,0.8); font-size: 0.95rem;
+    }
+    .price-item:last-child { border-bottom: none; }
+    .price-item .pi-check { color: var(--green); font-size: 1.1rem; }
+    .guarantee {
+      margin-top: 28px;
+      background: rgba(16,185,129,0.08);
+      border: 1px solid rgba(16,185,129,0.25);
+      border-radius: 12px; padding: 16px 20px;
+      font-size: 0.9rem; color: rgba(255,255,255,0.65);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .guarantee-icon { font-size: 1.4rem; }
+
+    /* ─── FOMO ─── */
+    #fomo {
+      text-align: center;
+      background: linear-gradient(135deg, rgba(124,58,237,0.08), rgba(236,72,153,0.08));
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .fomo-split {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 700px; margin: 0 auto 60px;
+    }
+    .fomo-col {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 16px; padding: 28px;
+    }
+    .fomo-col h3 { font-size: 1rem; font-weight: 700; margin-bottom: 14px; }
+    .fomo-col.bad { border-color: rgba(239,68,68,0.25); }
+    .fomo-col.bad h3 { color: rgba(239,68,68,0.8); }
+    .fomo-col.good { border-color: rgba(16,185,129,0.25); }
+    .fomo-col.good h3 { color: var(--green); }
+    .fomo-col li { font-size: 0.9rem; color: rgba(255,255,255,0.6); margin-bottom: 8px; list-style: none; padding-right: 16px; position: relative; }
+    .fomo-col li::before { content: '•'; position: absolute; right: 0; }
+    .fomo-col.bad li::before { color: rgba(239,68,68,0.6); }
+    .fomo-col.good li::before { color: var(--green); }
+
+    /* ─── FOOTER CTA ─── */
+    #footer-cta { text-align: center; padding: 120px 0; }
+    #footer-cta h2 {
+      font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 900; margin-bottom: 16px;
+      background: linear-gradient(135deg, #fff, var(--purple-light), var(--cyan));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    #footer-cta p { color: rgba(255,255,255,0.55); font-size: 1.1rem; margin-bottom: 48px; }
+
+    footer {
+      text-align: center; padding: 32px;
+      border-top: 1px solid var(--border);
+      color: rgba(255,255,255,0.3); font-size: 0.85rem;
+      position: relative; z-index: 1;
+    }
+
+    /* ─── SCROLL REVEAL ─── */
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ─── FLOATING CTA ─── */
+    .floating-cta {
+      position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+      z-index: 99;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.4s;
+    }
+    .floating-cta.show { opacity: 1; pointer-events: all; }
+
+    /* ─── COUNTDOWN ─── */
+    .countdown {
+      display: inline-flex; gap: 16px; margin: 24px auto 48px;
+      align-items: center; justify-content: center;
+    }
+    .cd-block { text-align: center; }
+    .cd-num {
+      display: block; font-size: 2.2rem; font-weight: 900;
+      background: linear-gradient(135deg, var(--purple-light), var(--cyan));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      line-height: 1;
+    }
+    .cd-label { font-size: 0.7rem; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.08em; }
+    .cd-sep { font-size: 2rem; font-weight: 900; color: var(--purple-light); margin-top: -8px; }
+    .cd-sub { font-size: 0.9rem; color: rgba(255,255,255,0.5); margin-bottom: 32px; }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 640px) {
+      nav { padding: 14px 20px; }
+      .hook-box, .promise-box { padding: 24px 20px; }
+      .about-card { padding: 36px 24px; }
+      .price-card { padding: 40px 24px; }
+      .fomo-split { grid-template-columns: 1fr; }
+      .stats-row { gap: 32px; }
+      .price-main { font-size: 5rem; }
+    }
+  </style>
+
+  <!-- Meta Pixel Code -->
+  <script>
+  !function(f,b,e,v,n,t,s)
+  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+  n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s)}(window, document,'script',
+  'https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '2188930751552681');
+  fbq('track', 'PageView');
+  </script>
+  <noscript><img height="1" width="1" style="display:none"
+  src="https://www.facebook.com/tr?id=2188930751552681&ev=PageView&noscript=1"
+  /></noscript>
+  <!-- End Meta Pixel Code -->
+</head>
+<body>
+
+<!-- ─── CANVAS ─── -->
+<canvas id="particles-canvas"></canvas>
+
+<!-- ─── ORBS ─── -->
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<!-- ─── NAV ─── -->
+<nav>
+  <div class="nav-logo">האפליקציה הראשונה שלי</div>
+  <button class="nav-cta" onclick="document.getElementById('price').scrollIntoView({behavior:'smooth'})">רק 99₪ | התחל עכשיו</button>
+</nav>
+
+<!-- ═══════════════════ HERO ═══════════════════ -->
+<section id="hero">
+  <div class="wrap" style="text-align:center">
+    <div class="badge">
+      <div class="badge-dot"></div>
+      הדרך הכי מהירה לבנות אפליקציה ראשונה
+    </div>
+
+    <h1>האפליקציה הראשונה שלי<br>תוך פחות משעתיים.</h1>
+
+    <p class="hero-sub">
+      איך לבנות תוכנה / SaaS או אפליקציה אמיתית שאפשר למכור —
+      בעזרת כלי ה-AI הכי חזקים בעולם. בלי לשלם למפתחים אלפי שקלים
+      ובלי לדעת אפילו שורה אחת של קוד.
+    </p>
+
+    <div class="hook-box">
+      <p>כולם מדברים על AI. כולם מדברים על SaaS.<br>וכולם מבטיחים "הזדמנות של פעם בחיים"…</p>
+      <p>אבל בפועל?</p>
+      <p class="arrow-item">👉 או שאתה נשאר תקוע</p>
+      <p class="arrow-item">👉 או שאתה משלם 10,000₪ לקורסים</p>
+      <p class="arrow-item">👉 או שאתה פשוט לא מתחיל</p>
+    </div>
+
+    <div class="promise-box">
+      <h3>🔥 הבטחה אחת פשוטה:</h3>
+      <p>בפחות משעתיים תהיה לך אפליקציה עובדת ביד.<br><strong>לא רעיון. לא חלום. מוצר אמיתי.</strong></p>
+    </div>
+
+    <a href="#price" class="cta-btn">
+      👉 רוצה לבנות את האפליקציה הראשונה שלי עכשיו
+    </a>
+
+    <div class="cta-sub">
+      <span><span class="check">✔️</span> צפייה מיידית</span>
+      <span><span class="check">✔️</span> בלי ידע קודם</span>
+      <span><span class="check">✔️</span> רק 99₪</span>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════ PAIN ═══════════════════ -->
+<section id="pain">
+  <div class="wrap">
+    <h2 class="section-title reveal">אם אתה כאן, יש מצב ש<span>…</span></h2>
+    <div class="pain-grid">
+      <div class="pain-card">
+        <div class="pain-icon">💡</div>
+        <h3>יש לך רעיונות אבל אתה לא יודע איך להפוך אותם למוצר</h3>
+        <p>הרעיונות זזים בראש, אבל אף אחד לא לימד אותך את הדרך מרעיון לאפליקציה.</p>
+      </div>
+      <div class="pain-card" style="animation-delay:.1s">
+        <div class="pain-icon">😔</div>
+        <h3>אתה רואה אנשים עושים כסף מ-AI ומרגיש שאתה מפספס</h3>
+        <p>כל יום עוד אחד מפרסם הכנסה פאסיבית, עוד אחד מראה SaaS שבנה בשבוע.</p>
+      </div>
+      <div class="pain-card" style="animation-delay:.2s">
+        <div class="pain-icon">😰</div>
+        <h3>אתה מפחד להתחיל כי "זה טכנולוגי מדי"</h3>
+        <p>תכנות נראה כמו שפה אחרת. אתה לא יודע מאיפה להתחיל ומה ללמוד קודם.</p>
+      </div>
+      <div class="pain-card" style="animation-delay:.3s">
+        <div class="pain-icon">⏳</div>
+        <h3>אתה אומר לעצמך כבר חודשים: "יום אחד אני אכנס לזה"</h3>
+        <p>ה"יום אחד" תמיד נדחה. המחשבה תמיד חוזרת, אבל הפעולה אף פעם לא בא.</p>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top: 48px;" class="reveal">
+      <p style="font-size:1.3rem; font-weight:700; margin-bottom:8px;">והאמת?</p>
+      <p style="font-size:1.1rem; color:rgba(255,255,255,0.65);">
+        👉 העולם רץ קדימה<br>
+        👉 מי שלא נכנס עכשיו יישאר מאחור
+      </p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════ TRUTH ═══════════════════ -->
+<section id="truth">
+  <div class="wrap">
+    <h2 class="section-title reveal">אבל הנה מה שאף אחד לא מספר לך 🤫</h2>
+    <div class="truth-cards">
+      <div class="truth-card">
+        <div class="truth-num">01</div>
+        <div>
+          <h3>אתה לא צריך לדעת לתכנת</h3>
+          <p>AI כותב את הקוד. אתה רק מכווין אותו לכיוון הנכון.</p>
+        </div>
+      </div>
+      <div class="truth-card" style="animation-delay:.1s">
+        <div class="truth-num">02</div>
+        <div>
+          <h3>אתה לא צריך צוות</h3>
+          <p>אפשר לבנות לבד. מהספה. בזמן שיש לך.</p>
+        </div>
+      </div>
+      <div class="truth-card" style="animation-delay:.2s">
+        <div class="truth-num">03</div>
+        <div>
+          <h3>אתה לא צריך להשקיע אלפי שקלים</h3>
+          <p>הכלים זמינים. הידע זמין. מה שחסר זה רק המסלול.</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top: 56px;" class="reveal">
+      <p style="font-size:1.4rem; font-weight:900; margin-bottom:12px;">היום עם AI<br>אפשר לבנות אפליקציות לבד. מהר. ופשוט.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════ FEATURES ═══════════════════ -->
+<section id="features">
+  <div class="wrap">
+    <h2 class="section-title reveal">מה אתה מקבל בקורס 🧩</h2>
+    <div class="features-list">
+      <div class="feature-item">
+        <div class="feature-check">⚡</div>
+        <p>איך לקחת רעיון ולהפוך אותו לאפליקציה תוך שעות</p>
+      </div>
+      <div class="feature-item" style="animation-delay:.05s">
+        <div class="feature-check">🤖</div>
+        <p>איך להשתמש בכלי AI כדי שיכתבו עבורך את הקוד</p>
+      </div>
+      <div class="feature-item" style="animation-delay:.1s">
+        <div class="feature-check">🚀</div>
+        <p>איך להרים מוצר עובד בלי לדעת שורת קוד אחת</p>
+      </div>
+      <div class="feature-item" style="animation-delay:.15s">
+        <div class="feature-check">🧠</div>
+        <p>איך לחשוב כמו בונה SaaS</p>
+      </div>
+      <div class="feature-item" style="animation-delay:.2s">
+        <div class="feature-check">💰</div>
+        <p>איך להפוך את זה להזדמנות עסקית אמיתית</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════ RESULT ═══════════════════ -->
+<section id="result">
+  <div class="wrap">
+    <h2 class="section-title reveal">בסוף הקורס תהיה לך 🎯</h2>
+    <div class="result-cards">
+      <div class="result-card">
+        <div class="result-icon">💻</div>
+        <h3>אפליקציה עובדת</h3>
+        <p>לא סקיצה. לא רעיון. אפליקציה שפועלת באמת.</p>
+      </div>
+      <div class="result-card" style="animation-delay:.1s">
+        <div class="result-icon">🏷️</div>
+        <h3>מוצר שאפשר למכור</h3>
+        <p>משהו שאפשר להראות, לשתף ולמכור. עוד היום.</p>
+      </div>
+      <div class="result-card" style="animation-delay:.2s">
+        <div class="result-icon">🔑</div>
+        <h3>יכולת להמשיך לבד</h3>
+        <p>תבין את השיטה ותוכל לבנות את הפרויקט הבא לבד.</p>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top: 56px;" class="reveal">
+      <p style="font-size:1.4rem; font-weight:700; color:var(--purple-light)">וזה משנה הכול. 🔥</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════ ABOUT ═══════════════════ -->
+<section id="about">
+  <div class="wrap">
+    <h2 class="section-title reveal">למה להקשיב לי? 👤</h2>
+    <div class="about-card reveal">
+      <div class="about-avatar">🧠</div>
+      <h3>מלמד מה שעובד. לא תאוריה.</h3>
+      <div class="about-items">
+        <div class="about-item">
+          <div class="about-bullet">💰</div>
+          <p>מכרתי אפליקציות לחו"ל במחירים של מעל 100,000₪ לאפליקציה</p>
+        </div>
+        <div class="about-item">
+          <div class="about-bullet">⚙️</div>
+          <p>בניתי עשרות אפליקציות באותה שיטה שאני מלמד</p>
+        </div>
+        <div class="about-item">
+          <div class="about-bullet">🏆</div>
+          <p>שותף בסקייל, מערכת הקורסים המתקדמת בישראל</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════ OBJECTIONS ═══════════════════ -->
+<section id="objections">
+  <div class="wrap">
+    <h2 class="section-title reveal">שאלות שבטח עולות לך ❌</h2>
+    <div class="obj-list">
+      <div class="obj-card">
+        <div class="obj-q">"זה נשמע טוב מדי להיות אמיתי…"</div>
+        <div class="obj-a">ברור. כי עד עכשיו זה באמת היה קשה. <span>היום AI שינה את המשחק.</span></div>
+      </div>
+      <div class="obj-card" style="animation-delay:.1s">
+        <div class="obj-q">"אני לא טכנולוגי בכלל"</div>
+        <div class="obj-a">מעולה. <span>הקורס הזה נבנה בדיוק לאנשים כמוך.</span> אין דרישה קדומה.</div>
+      </div>
+      <div class="obj-card" style="animation-delay:.2s">
+        <div class="obj-q">"אין לי זמן"</div>
+        <div class="obj-a"><span>פחות משעתיים.</span> אפשר בסוף שבוע. אפשר בערב. אפשר עכשיו.</div>
+      </div>
+      <div class="obj-card" style="animation-delay:.3s">
+        <div class="obj-q">"מה אם זה לא מתאים לי?"</div>
+        <div class="obj-a">99₪. <span>אין סיכון. רק הזדמנות.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════ BONUSES ═══════════════════ -->
+<section id="bonuses">
+  <div class="wrap">
+    <h2 class="section-title reveal">🎁 בונוסים שתקבל בחינם</h2>
+    <div class="bonuses-grid">
+      <div class="bonus-card">
+        <div class="bonus-icon">🛠️</div>
+        <h3>כלי AI מוכנים לשימוש</h3>
+        <p>רשימה מסודרת של הכלים שאני משתמש בהם בפרויקטים אמיתיים</p>
+        <span class="bonus-value">שווי: 199₪</span>
+      </div>
+      <div class="bonus-card" style="animation-delay:.1s">
+        <div class="bonus-icon">💡</div>
+        <h3>רעיונות לאפליקציות שאפשר למכור</h3>
+        <p>50+ רעיונות לאפליקציות עם ביקוש אמיתי בשוק</p>
+        <span class="bonus-value">שווי: 299₪</span>
+      </div>
+      <div class="bonus-card" style="animation-delay:.2s">
+        <div class="bonus-icon">📋</div>
+        <h3>תבניות מוכנות להתחלה מהירה</h3>
+        <p>Prompts ותבניות שחוסכות לך שעות של עבודה</p>
+        <span class="bonus-value">שווי: 249₪</span>
+      </div>
+    </div>
+    <div style="text-align:center; margin-top: 32px;" class="reveal">
+      <p style="color:rgba(255,255,255,0.5)">סה"כ שווי הבונוסים: <s>747₪</s></p>
+      <p style="font-size:1.3rem; font-weight:700; color:var(--yellow)">קבל הכל בלי תוספת מחיר. 🔥</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════ PRICE ═══════════════════ -->
+<section id="price">
+  <div class="wrap">
+    <h2 class="section-title reveal">💸 ההצעה שלך</h2>
+
+    <div style="text-align:center; margin-bottom: 40px;" class="reveal">
+      <p class="cd-sub">המחיר עולה בעוד:</p>
+      <div class="countdown">
+        <div class="cd-block"><span class="cd-num" id="cd-h">04</span><span class="cd-label">שעות</span></div>
+        <div class="cd-sep">:</div>
+        <div class="cd-block"><span class="cd-num" id="cd-m">59</span><span class="cd-label">דקות</span></div>
+        <div class="cd-sep">:</div>
+        <div class="cd-block"><span class="cd-num" id="cd-s">00</span><span class="cd-label">שניות</span></div>
+      </div>
+    </div>
+
+    <div class="price-card">
+      <p class="price-label">מחיר רגיל: 10,000₪+</p>
+      <div class="price-main"><span class="price-curr">₪</span>99</div>
+      <p class="price-period">תשלום חד-פעמי · גישה לצמיתות</p>
+
+      <div class="price-includes">
+        <h4>מה כלול</h4>
+        <div class="price-item"><span class="pi-check">✔</span> הקורס המלא "האפליקציה הראשונה שלי"</div>
+        <div class="price-item"><span class="pi-check">✔</span> גישה מיידית וצפייה ללא הגבלה</div>
+        <div class="price-item"><span class="pi-check">✔</span> בונוס: רשימת כלי AI מוכנים לשימוש</div>
+        <div class="price-item"><span class="pi-check">✔</span> בונוס: 50+ רעיונות לאפליקציות</div>
+        <div class="price-item"><span class="pi-check">✔</span> בונוס: תבניות ו-Prompts מוכנים</div>
+        <div class="price-item"><span class="pi-check">✔</span> עדכונים עתידיים ללא תשלום</div>
+      </div>
+
+      <a href="#" class="cta-btn" style="width:100%; justify-content:center; display:flex; font-size:1.1rem">
+        👉 כן, אני רוצה לבנות את האפליקציה הראשונה שלי
+      </a>
+
+      <div class="guarantee">
+        <div class="guarantee-icon">🛡️</div>
+        <p>אין סיכון. אין בולשיט. רק הזדמנות.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════ FOMO ═══════════════════ -->
+<section id="fomo">
+  <div class="wrap">
+    <h2 class="section-title reveal">עוד חצי שנה מהיום… 🧨</h2>
+    <p style="text-align:center; color:rgba(255,255,255,0.6); margin-bottom: 40px;" class="reveal">יש 2 סוגי אנשים. באיזה קבוצה אתה רוצה להיות?</p>
+
+    <div class="fomo-split reveal">
+      <div class="fomo-col bad">
+        <h3>❌ אלה שעדיין חושבים</h3>
+        <ul>
+          <li>עדיין מחכים ל"זמן הנכון"</li>
+          <li>עדיין מפחדים להתחיל</li>
+          <li>עדיין בלי מוצר ובלי הכנסה</li>
+          <li>עדיין אומרים "יום אחד"</li>
+        </ul>
+      </div>
+      <div class="fomo-col good">
+        <h3>✅ אלה שכבר בנו</h3>
+        <ul>
+          <li>כבר יש להם אפליקציה עובדת</li>
+          <li>כבר מכירים את השיטה</li>
+          <li>כבר יש להם הכנסה ראשונה</li>
+          <li>כבר מקדמים את הפרויקט הבא</li>
+        </ul>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top: 16px;" class="reveal">
+      <p style="font-size:1.3rem; font-weight:700; margin-bottom: 36px;">
+        השאלה היחידה היא <span style="color:var(--purple-light)">איפה אתה תהיה?</span>
+      </p>
+      <a href="#price" class="cta-btn">
+        👉 התחל עכשיו ב-99₪
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ FOOTER CTA ═══════════════════ -->
+<section id="footer-cta">
+  <div class="wrap">
+    <h2>מוכן לבנות?</h2>
+    <p>אין סיכון. אין בולשיט. רק הזדמנות.</p>
+    <a href="#price" class="cta-btn" style="font-size:1.3rem; padding:24px 60px">
+      👉 רוצה לבנות את האפליקציה הראשונה שלי עכשיו
+    </a>
+    <div class="cta-sub" style="margin-top:24px">
+      <span><span class="check">✔️</span> צפייה מיידית</span>
+      <span><span class="check">✔️</span> בלי ידע קודם</span>
+      <span><span class="check">✔️</span> רק 99₪</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2025 האפליקציה הראשונה שלי · כל הזכויות שמורות</p>
+</footer>
+
+<!-- ─── FLOATING CTA ─── -->
+<div class="floating-cta" id="floatingCta">
+  <a href="#price" class="cta-btn" style="font-size:1rem; padding:14px 36px; box-shadow: 0 8px 40px rgba(124,58,237,0.6)">
+    👉 רק 99₪ | התחל עכשיו
+  </a>
+</div>
+
+<script>
+/* ─── PARTICLE CANVAS ─── */
+(function() {
+  const canvas = document.getElementById('particles-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+  const COLORS = ['#7c3aed','#a855f7','#06b6d4','#ec4899','#fbbf24'];
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  function rand(a, b) { return Math.random() * (b - a) + a; }
+
+  function createParticle() {
+    return {
+      x: rand(0, W), y: rand(0, H),
+      vx: rand(-0.3, 0.3), vy: rand(-0.3, 0.3),
+      r: rand(1, 2.5),
+      color: COLORS[Math.floor(Math.random() * COLORS.length)],
+      alpha: rand(0.2, 0.7)
+    };
+  }
+
+  function init() {
+    resize();
+    particles = Array.from({length: 120}, createParticle);
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+      if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = p.alpha;
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    // Draw connecting lines
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 100) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = particles[i].color;
+          ctx.globalAlpha = (1 - dist/100) * 0.12;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', resize);
+  init();
+  draw();
+})();
+
+/* ─── SCROLL REVEAL ─── */
+const revealEls = document.querySelectorAll('.reveal, .pain-card, .truth-card, .feature-item, .result-card, .testimonial, .obj-card, .bonus-card');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); }
+  });
+}, { threshold: 0.15 });
+revealEls.forEach(el => observer.observe(el));
+
+/* ─── FLOATING CTA ─── */
+const floatingCta = document.getElementById('floatingCta');
+window.addEventListener('scroll', () => {
+  floatingCta.classList.toggle('show', window.scrollY > 600);
+});
+
+/* ─── COUNTER ANIMATION ─── */
+function animateCounter(el, target, duration = 1500) {
+  const isSimple = target <= 100;
+  let start = null;
+  function step(ts) {
+    if (!start) start = ts;
+    const progress = Math.min((ts - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = Math.floor(eased * target).toLocaleString('he-IL');
+    if (progress < 1) requestAnimationFrame(step);
+    else el.textContent = target.toLocaleString('he-IL');
+  }
+  requestAnimationFrame(step);
+}
+
+const statsObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const target = parseInt(e.target.dataset.count);
+      animateCounter(e.target, target);
+      statsObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll('[data-count]').forEach(el => statsObserver.observe(el));
+
+/* ─── COUNTDOWN ─── */
+(function() {
+  // Set expiry to 4h 59m from page load
+  const expiry = Date.now() + (4 * 3600 + 59 * 60) * 1000;
+
+  function update() {
+    const left = Math.max(0, expiry - Date.now());
+    const h = Math.floor(left / 3600000);
+    const m = Math.floor((left % 3600000) / 60000);
+    const s = Math.floor((left % 60000) / 1000);
+    document.getElementById('cd-h').textContent = String(h).padStart(2,'0');
+    document.getElementById('cd-m').textContent = String(m).padStart(2,'0');
+    document.getElementById('cd-s').textContent = String(s).padStart(2,'0');
+    if (left > 0) setTimeout(update, 1000);
+  }
+  update();
+})();
+</script>
+</body>
+</html>
